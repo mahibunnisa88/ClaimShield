@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: revanthassure
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/revanthassure}
+    username: ${DB_USERNAME:revanth}
+    password: ${DB_PASSWORD}
+  flyway:
+    # db/demo holds the demo accounts. The prod profile leaves it out.
+    locations: classpath:db/migration,classpath:db/demo
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none   # Flyway owns the tables
+    properties:
+      org.hibernate.envers.audit_table_suffix: _aud
+  servlet:
+    multipart:
+      # Spring's hard limit is higher than our business limit so the service can return a clear 400.
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+server:
+  port: ${PORT:8080}
+
+app:
+  jwt:
+    # Development value. The prod profile requires JWT_SECRET (32 characters or more).
+    secret: ${JWT_SECRET:dev-only-secret-key-change-me-0123456789abcdef}
+    expiration-seconds: 3600
+  claims:
+    officer-approval-limit: 50000
+  documents:
+    max-size-bytes: 2097152   # 2 MB
+  mail:
+    # With no mail server, the password reset code is written to the backend console.
+    log-reset-code: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"

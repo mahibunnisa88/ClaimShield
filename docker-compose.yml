@@ -1,0 +1,33 @@
+# PostgreSQL + the application. Copy .env.example to .env first, then: docker compose up --build
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: revanthassure
+      POSTGRES_USER: revanth
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U revanth -d revanthassure"]
+      interval: 5s
+      retries: 12
+
+  app:
+    build: ./backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/revanthassure
+      DB_USERNAME: revanth
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      # Loads the demo accounts. Remove this line for a real installation.
+      FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/demo
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres_data:

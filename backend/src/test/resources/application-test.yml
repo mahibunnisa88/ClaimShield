@@ -1,0 +1,4 @@
+# Tests use their own PostgreSQL database, created by database/create_database.sql
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/revanthassure_test}
