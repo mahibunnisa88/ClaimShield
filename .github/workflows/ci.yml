@@ -15,6 +15,24 @@ jobs:
     name: Backend - Java and Maven
     runs-on: ubuntu-latest
 
+    env:
+      DB_PASSWORD: claimshield-ci-test-password
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: revanthassure_test
+          POSTGRES_USER: revanth
+          POSTGRES_PASSWORD: claimshield-ci-test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U revanth -d revanthassure_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - name: Checkout source code
         uses: actions/checkout@v7
